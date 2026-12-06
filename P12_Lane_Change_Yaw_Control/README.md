@@ -1,6 +1,6 @@
 # P12 - Lane-Change Yaw Control with PID and LQR
 
-*M.Tech semester 1 project, IIT Madras (team of 3).*
+*M.Tech semester 1 project, IIT Madras.*
 
 Active yaw-moment control to shrink the roughly 0.09 s lag between the driver's steering input and the car's yaw rate. A PID controller and an LQR are compared with the uncontrolled car in a single and a double lane change.
 

@@ -69,10 +69,7 @@ Fifteen electric-vehicle engineering projects in one repository.
 | [P14 Single-phase inverter](P14_Single_Phase_Full_Bridge_Inverter) | H-bridge with square-wave, PWM and multi-pulse gate control | Simulink, Simscape Electrical |
 | [P15 ESP32 light control](P15_ESP32_Light_Control) | One-page web remote that switches a light through an ESP32 | HTML, ESP32 |
 
-Each folder has its own README with the model, results and how to run it. The team projects (P09, P11,
-P12, P13) were done with course teammates, and the reports list the authors.
-
-Detailed numbers for every model are in [docs/RESULTS.md](docs/RESULTS.md).
+Each folder has its own README with the model, results and how to run it. Detailed numbers for every model are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Flagship: complete 480 V EV
 

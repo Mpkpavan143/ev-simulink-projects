@@ -1,6 +1,6 @@
 # P13 - Closed-Loop Speed Control of a 12 V DC Geared Motor with Sensorless Speed Estimation
 
-*M.Tech semester 1 lab project (ED5211 E-Mobility Lab), IIT Madras, team of 4. This is a **hardware** project: every result below was measured on a bench with a real motor.*
+*M.Tech semester 1 lab project (ED5211 E-Mobility Lab), IIT Madras. This is a **hardware** project: every result below was measured on a bench with a real motor.*
 
 Speed control of a brushed DC geared motor (GM25-370CA-12560-21EN, 12 V, 170 RPM), first with encoder feedback and then with the encoder removed from the loop. The controller is built in Simulink and runs on the STM32 board in External mode.
 

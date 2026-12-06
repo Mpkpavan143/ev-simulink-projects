@@ -1,6 +1,6 @@
 # P11 - 1.8 kW Two-Phase Interleaved Synchronous Buck Converter, 48 V to 13.5 V
 
-*M.Tech semester 1 project, IIT Madras (team of 3).*
+*M.Tech semester 1 project, IIT Madras.*
 
 A high-current DC/DC converter to supply the 12 V board net of a 48 V mild-hybrid vehicle. Two interleaved phases share the current, lower the ripple and spread the heat.
 

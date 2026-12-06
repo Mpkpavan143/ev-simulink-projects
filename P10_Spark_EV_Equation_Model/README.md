@@ -1,6 +1,6 @@
 # P10 - Equation-Based Simulink Model of the 2015 Chevrolet Spark EV
 
-*M.Tech semester 1 project, IIT Madras (individual).*
+*M.Tech semester 1 project, IIT Madras.*
 
 A vehicle model rebuilt from its equations to reproduce the battery current, state of charge (SOC) and terminal voltage of a real EV tested on a chassis dynamometer at Argonne National Laboratory.
 

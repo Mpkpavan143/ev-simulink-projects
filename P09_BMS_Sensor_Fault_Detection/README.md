@@ -1,6 +1,6 @@
 # P09 - Sensor Fault Detection and Isolation in a Battery Management System
 
-*M.Tech semester 1 project, IIT Madras (team of 3).*
+*M.Tech semester 1 project, IIT Madras.*
 
 A simulated battery management system (BMS) for a four-cell series lithium-ion pack that detects, isolates and reacts to faulty voltage and current sensors. Left unhandled, such faults corrupt the state of charge (SOC) and the protection decisions.
 
