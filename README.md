@@ -118,4 +118,8 @@ motor control on an STM32 board, traction control and torque vectoring, battery 
 estimation, inverter loss and thermal study in PLECS.
 
 ## Author
-M Pavan Kalyan. Released under the MIT licence (see [LICENSE](LICENSE)).
+**Munavath Pavan Kalyan**, M.Tech (Electric Vehicles), IIT Madras.
+
+[LinkedIn](https://www.linkedin.com/in/m-kalyan-eee) · [Email](mailto:mpkkalyan@gmail.com) · [GitHub profile](https://github.com/Mpkpavan143)
+
+Released under the MIT licence (see [LICENSE](LICENSE)).
