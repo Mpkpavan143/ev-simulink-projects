@@ -1,0 +1,12 @@
+# MATLAB / Simulink generated files
+slprj/
+*.slxc
+*.autosave
+*.asv
+*.mexw64
+*.mexa64
+*.mexmaca64
+*~
+
+# temporary test scripts used while building
+_setup/

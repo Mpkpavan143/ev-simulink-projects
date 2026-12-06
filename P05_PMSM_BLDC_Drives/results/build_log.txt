@@ -1,0 +1,2 @@
+OK   | pmsm_foc | 1143 s | 3000 rpm: 3047 rpm, loaded 35 Nm: Te=35.4 Nm id=-5.7 iq=38.9 A | 5000 rpm (field weakening): 5015 rpm, id=-58.7 A | 1000 rpm: 982 rpm | min battery current in regen -78.4 A | max |ia| 122.6 A
+OK   | bldc_hall | 1386 s | 2000 rpm: 2056 rpm (no load), 1982 rpm (5 Nm, Te=5.23) | 3000 rpm: 2995 rpm, Idc=43.6 A | max |ia| 90.4 A

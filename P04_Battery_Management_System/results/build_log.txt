@@ -1,0 +1,2 @@
+OK   | bms_soc_balancing | 20 s | SOC spread start 7.0% -> end 0.91% | cell1 true SOC at 1000 s 0.647, EKF 0.620, coulomb count 0.420 | end true 0.988, EKF 0.988, coulomb count 0.812 | max fault code 0
+OK   | bms_protection | 15 s | fault history: t=0.0s:code 0, t=10.5s:code 4, t=20.0s:code 0, t=54.6s:code 1, t=90.0s:code 0, t=94.3s:code 1, t=100.0s:code 0, t=332.5s:code 2, t=350.0s:code 0, t=418.8s:code 16 | max T4 = 82.7 degC

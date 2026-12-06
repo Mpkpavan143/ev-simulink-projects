@@ -1,0 +1,1 @@
+OK   | can_vehicle_network | 11 s | max speed 119.8 km/h | SOC 80.00 -> 79.33 % | dashboard speed error max 0.01 km/h | BMS timeout detected at 45.10 s (BMS silent from 45 s) -> limp state 3 | regen current min -116 A

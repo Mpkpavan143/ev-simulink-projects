@@ -1,0 +1,11 @@
+OK   | inv_180deg | 11 s | Vab1=372.9 Vrms  THD_Vab=31.2%  Van1=215.3 Vrms  Ia1=18.23 Arms  THD_Ia=8.4%  Van_h5=20.1% Van_h7=14.4%
+OK   | inv_120deg | 11 s | Vab1=312.6 Vrms  THD_Vab=60.8%  Van1=180.5 Vrms  Ia1=15.28 Arms  THD_Ia=17.8%  Van_h5=43.6% Van_h7=31.0%
+OK   | inv_spwm | 11 s | Vab1=263.0 Vrms  THD_Vab=80.1%  Van1=151.9 Vrms  Ia1=12.86 Arms  THD_Ia=0.9%  Van_h5=0.0% Van_h7=0.2%
+OK   | inv_thipwm | 11 s | Vab1=322.0 Vrms  THD_Vab=58.2%  Van1=186.0 Vrms  Ia1=15.75 Arms  THD_Ia=0.7%  Van_h5=0.0% Van_h7=0.1%
+OK   | inv_svpwm | 11 s | Vab1=322.1 Vrms  THD_Vab=58.2%  Van1=186.0 Vrms  Ia1=15.75 Arms  THD_Ia=0.7%  Van_h5=0.1% Van_h7=0.1%
+OK   | inv_dpwm | 10 s | Vab1=322.2 Vrms  THD_Vab=58.2%  Van1=186.1 Vrms  Ia1=15.76 Arms  THD_Ia=0.8%  Van_h5=0.1% Van_h7=0.2%
+OK   | inv_trapezoidal | 10 s | Vab1=277.1 Vrms  THD_Vab=75.2%  Van1=160.0 Vrms  Ia1=13.54 Arms  THD_Ia=1.8%  Van_h5=4.0% Van_h7=2.1%
+OK   | inv_single_pwm | 10 s | Vab1=336.4 Vrms  THD_Vab=59.1%  Van1=194.2 Vrms  Ia1=16.44 Arms  THD_Ia=13.3%  Van_h5=22.2% Van_h7=34.5%
+OK   | inv_multiple_pwm | 10 s | Vab1=225.8 Vrms  THD_Vab=141.4%  Van1=130.4 Vrms  Ia1=11.04 Arms  THD_Ia=19.4%  Van_h5=26.4% Van_h7=25.1%
+OK   | inv_she_pwm | 12 s | Vab1=234.1 Vrms  THD_Vab=107.7%  Van1=135.2 Vrms  Ia1=11.45 Arms  THD_Ia=15.7%  Van_h5=0.1% Van_h7=0.2%
+OK   | inv_hysteresis | 11 s | Vab1=215.8 Vrms  THD_Vab=117.5%  Van1=124.6 Vrms  Ia1=10.56 Arms  THD_Ia=2.9%  Van_h5=1.2% Van_h7=1.0%

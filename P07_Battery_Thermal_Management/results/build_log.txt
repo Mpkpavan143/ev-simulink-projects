@@ -1,0 +1,3 @@
+OK   | btms_hot_nocooling | 9 s | start 38 degC | max T1=51.7, T4=51.7 degC | spread max 0.0 K | end T4=51.3 degC | thermal system energy 0.00 kWh | min derate factor 0.66
+OK   | btms_hot_liquid | 8 s | start 38 degC | max T1=39.0, T4=39.5 degC | spread max 3.1 K | end T4=32.3 degC | thermal system energy 1.54 kWh | min derate factor 1.00
+OK   | btms_cold_heating | 8 s | start -10 degC | max T1=22.5, T4=20.7 degC | spread max 2.0 K | end T4=19.7 degC | thermal system energy 2.47 kWh | min derate factor 0.45

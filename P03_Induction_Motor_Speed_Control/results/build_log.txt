@@ -1,0 +1,6 @@
+OK   | im_stator_voltage | 215 s | speed at 100%/70%/50% voltage = 1444 / 1383 / 1257 rpm
+OK   | im_vf_open | 244 s | speed at 25 Hz=744 rpm (sync 750), 50 Hz=1494 rpm (sync 1500), 50 Hz loaded 30 Nm=1464 rpm
+OK   | im_vf_closed | 281 s | ref 700 -> 701.2 rpm, ref 1200 -> 1201.6 rpm, 1200 with 30 Nm -> 1200.0 rpm
+OK   | im_rotor_resistance | 9 s | speed with Rext 8/4/1.5/0 ohm at 30 Nm = 1071 / 1267 / 1390 / 1463 rpm
+OK   | im_foc | 280 s | ref 1000 -> 1010.8 rpm (no load), 988.1 rpm (25 Nm, Te=26.5), ref -500 -> -499.9 rpm; max |ia|=15.9 A
+OK   | im_dtc | 295 s | ref 1000 -> 1009.9 rpm (no load), 988.9 rpm (25 Nm, Te=26.4), ref -500 -> -499.9 rpm; max |ia|=16.6 A, mean ia (1.1-1.19 s)=-0.07 A
