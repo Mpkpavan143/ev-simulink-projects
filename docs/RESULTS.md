@@ -119,6 +119,21 @@ show the switching circuits in detail.
 | ev_dcdc_psfb | Phase shifted full bridge, 50 kHz, 22:1 transformer | 14.2 V at 50 A and 150 A, duty 0.75, efficiency 89.5 % at 150 A |
 | ev_obc_pfc_charger | Diode bridge, boost PFC, buck CC-CV | 7.62 kW from the grid, power factor 0.998, current THD 5.9 %, efficiency 94.6 % |
 
+## P09 to P15 - Course and personal projects
+
+These folders hold reports and models from coursework. Their numbers come from the reports in each
+folder, not from the build logs of P01 to P08. See each folder's README for the full detail.
+
+| Project | Key result | Caveat |
+|---|---|---|
+| P09 BMS sensor fault detection | All 7 injected faults detected and isolated (delays 0 s to 251 s); no false alarm in the fault-free run (largest residual 11.5 mV against a 50 mV threshold); SOC error at most 0.75 % after warm-up | Faults are injected in software; simulation only |
+| P10 Spark EV equation model | Average over four dynamometer cycles: 0.49 % SOC, 6.4 A, 2.6 V; speed tracking RMSE 0.03 to 0.17 m/s | Parameters were fitted on the same four cycles, so these are fit results, not hold-out validation; data files not included |
+| P11 Interleaved buck 48 V to 13.5 V | 1.8 kW, 200 kHz per phase, 3.3 uH inductors (19.18 A peak-to-peak ripple), estimated loss about 135 W (about 93 % efficiency) | Loss and efficiency are design estimates; no measured results |
+| P12 Lane-change yaw control | LQR cut yaw-rate lag from 0.087 s to 0.056 s with one gain set; PID reached 0.048 s in the double lane change but needed 859 N m and separate gains | Metrics come from a Python replica of the Simulink model; ideal actuator and sensors, constant speed |
+| P13 DC motor control on STM32 | PI held 100 RPM within 0.5 RPM, 0.825 s rise time, 0.499 % overshoot; sensorless estimate within about 2 to 7 % of the encoder | Bench results from the report; team of 4 |
+| P14 Single-phase full-bridge inverter | Four switch-level models: square wave, carrier PWM, and two multi-pulse generators | Models only; no simulation results saved |
+| P15 ESP32 light control | One-page web remote that sends on and off requests to an ESP32 | Browser page only; firmware not included |
+
 ## Honest limits of these models
 
 - Parameter values are typical engineering values, not data from one commercial car.
@@ -136,7 +151,7 @@ show the switching circuits in detail.
 1. Bidirectional on-board charger with vehicle-to-grid (totem pole PFC + dual active bridge)
 2. DC fast charger (Vienna rectifier + isolated DC-DC)
 3. Solar MPPT charging station
-4. Run the motor FOC on an STM32 board (processor / hardware in the loop)
+4. Run the PMSM motor FOC on an STM32 board (processor / hardware in the loop)
 5. Sensorless PMSM control (sliding mode or flux observer)
 6. Traction control and torque vectoring (Vehicle Dynamics Blockset)
 7. Battery state of health estimation

@@ -1,0 +1,470 @@
+\documentclass[conference,a4paper,twocolumn]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage[tbtags]{amsmath}
+\usepackage{amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage{float}
+\usepackage{xspace}
+\usepackage[hang]{footmisc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\graphicspath{ {./Figures/} }
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em X}}
+
+% ---- short-hands ----------------------------------------------------------
+\newcommand{\Nm}{\ensuremath{\mathrm{N\!\cdot\!m}}\xspace}
+\newcommand{\rref}{\ensuremath{r_{\mathrm{ref}}}\xspace}
+\newcommand{\Mz}{\ensuremath{M_z}\xspace}
+\newcommand{\Vx}{\ensuremath{V_x}\xspace}
+\newcommand{\mat}[1]{\ensuremath{\mathbf{#1}}}
+\newcommand{\degs}{\ensuremath{^{\circ}}}
+
+\begin{document}
+
+\title{Lane-Change Yaw Control with PID and LQR Controllers\thanks{Course project report, ED5330 -- Control of Automotive Systems. Instructor: Prof.\ Atriya Biswas.}}
+
+\author{\IEEEauthorblockN{Munavath Pavan Kalyan}
+\IEEEauthorblockA{\textit{Roll No.\ ED26M007} \\
+\textit{Department of Engineering Design}\\
+\textit{Indian Institute of Technology Madras}\\
+Chennai, India}
+\and
+\IEEEauthorblockN{Bhukya Kalyan Nayak}
+\IEEEauthorblockA{\textit{Roll No.\ ED26M016} \\
+\textit{Department of Engineering Design}\\
+\textit{Indian Institute of Technology Madras}\\
+Chennai, India}
+\and
+\IEEEauthorblockN{Gorla Uday Kiran}
+\IEEEauthorblockA{\textit{Roll No.\ ED26M018} \\
+\textit{Department of Engineering Design}\\
+\textit{Indian Institute of Technology Madras}\\
+Chennai, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Even at high road friction, a car does not follow the driver's steering instantly: the yaw rate trails the demand by about 0.09~s. We ask whether a corrective yaw moment \Mz can shrink this lag, and we compare a PID controller with a linear-quadratic regulator (LQR) for the job. A nonlinear two-degree-of-freedom bicycle model with Pacejka tyres is driven at a constant 20~m/s through single (SLC) and double (DLC) lane-change steering inputs, with no controller, with the PID and with the LQR. The PID works on the yaw-rate error alone. The LQR is designed on a linearised model with weights from Bryson's rule and also feeds back the side-slip angle. In both manoeuvres the LQR cuts the yaw-rate lag from 0.087~s to 0.056~s and gives the lowest side-slip (0.696\degs\ against 0.749\degs\ without a controller), using a single set of gains. The PID depends strongly on its tuning: the DLC gains give the smallest error and lag (0.048~s) but need a larger yaw moment of 859~\Nm, while the SLC gains do no better than the uncontrolled car. At a friction coefficient of 0.9 the gain from either controller is modest, because the car alone already follows both manoeuvres closely, and the yaw moments stay far below the actuator limits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Yaw-moment control, lane change, PID controller, linear-quadratic regulator, bicycle model, Pacejka tyre model, vehicle dynamics, MATLAB/Simulink.
+\end{IEEEkeywords}
+
+%=============================================================================
+\section{Introduction}
+When a driver turns the steering wheel, the front wheels turn by an angle $\delta$ and the driver expects the car to rotate at the yaw rate $\rref = \Vx\delta/L$. The car cannot do this at once, because the tyres need a short time to build up lateral force. For the vehicle studied here the yaw rate trails the demand by about 0.09~s. Active yaw-moment control tackles this kind of error by applying a corrective yaw moment \Mz about the centre of gravity, for instance through differential braking or differential drive torque, to improve handling and stability \cite{Aripin_YawReview}. It has also been tried on electric Formula SAE cars, with differential drive \cite{Huang_FSAE_DiffDrive} and with an error-cube proportional-derivative law \cite{Medina_FSAE_ErrorCube}.
+
+Our question is a practical one. Can a corrective yaw moment reduce the yaw-rate error in a lane change, and if so, does a PID or an LQR controller do it better? To find out, we run both controllers on the same nonlinear vehicle model with the same steering input and compare them with the uncontrolled car. The vehicle is a single-track (bicycle) model with Pacejka tyres, travelling at a constant 20~m/s through a single lane change (SLC) and a double lane change (DLC). The model is implemented in MATLAB/Simulink.
+
+In short, we build a nonlinear bicycle model with an entry point for the yaw moment, design a PID controller on the yaw-rate error and an LQR on the yaw rate and the side-slip angle, and compare the three cases by lag, error, settling time, side-slip and control effort. Section~\ref{sec:model} describes the vehicle model and the simulation set-up, Section~\ref{sec:ctrl} the controllers and Section~\ref{sec:res} the results; Section~\ref{sec:concl} concludes.
+
+%=============================================================================
+\section{Vehicle Model and Simulation Set-up}
+\label{sec:model}
+\subsection{Two-Degree-of-Freedom Bicycle Model}
+\label{subsec:bicycle}
+We represent the vehicle by a single-track model, in which the two wheels of each axle sit on one centre line (Fig.~\ref{fig:fbd}) \cite{Rajamani_VDC}. The speed is held constant at $\Vx = 20$~m/s, which leaves two degrees of freedom: the lateral velocity $v_y$ and the yaw rate $r$. We control the yaw rate because it is the rotation the driver is asking for. The inputs are the driver's steering angle $\delta$ and the controller's yaw moment \Mz.
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.86\columnwidth]{fig_fbd.png}}
+	\caption{Free-body diagram of the two-degree-of-freedom bicycle model: tyre forces $F_{yf}$ and $F_{yr}$ and the controller yaw moment \Mz act about the centre of gravity (CG).}
+	\label{fig:fbd}
+\end{figure}
+
+The slip angle at an axle is the angle between the direction the wheel points and the direction it actually moves. The front axle moves with the velocity $v_y + L_f r$ and the rear axle with $v_y - L_r r$, and the rear wheels are not steered:
+\begin{equation}
+	\alpha_f = \delta - \arctan\!\left(\frac{v_y + L_f r}{V_x}\right)
+	\label{eq:alpha_f}
+\end{equation}
+\begin{equation}
+	\alpha_r = -\arctan\!\left(\frac{v_y - L_r r}{V_x}\right)
+	\label{eq:alpha_r}
+\end{equation}
+Each slip angle produces a lateral tyre force, which we model with the Pacejka magic formula \cite{Pacejka_Tyre}:
+\begin{equation}
+	\begin{split}
+		F_y = D\sin\Big\{C\arctan\big[&B\alpha \\
+		&- E\big(B\alpha - \arctan(B\alpha)\big)\big]\Big\}
+	\end{split}
+	\label{eq:pacejka}
+\end{equation}
+Here $D = \mu F_z$ is the largest force the tyre can give. The static axle loads follow from a moment balance, $F_{zf} = m g L_r/L$ and $F_{zr} = m g L_f/L$, and load transfer is neglected. This gives $D_f = 8359$~N and $D_r = 5573$~N. Newton's second law in the body-fixed frame then gives the lateral and yaw dynamics:
+\begin{equation}
+	\dot{v}_y = \frac{F_{yf}\cos\delta + F_{yr}}{m} - V_x r
+	\label{eq:vy_dot}
+\end{equation}
+\begin{equation}
+	\dot{r} = \frac{L_f F_{yf}\cos^2\delta - L_r F_{yr} + M_z}{I_z}
+	\label{eq:r_dot}
+\end{equation}
+The yaw moment \Mz is the only point where the controller touches the vehicle. We keep the $\cos^2\delta$ term in \eqref{eq:r_dot}, although it changes the result by only 0.08\%. Integrating the yaw rate gives the heading $\psi$, and rotating the body-frame velocities into the road frame gives the path:
+\begin{equation}
+	\dot{\psi} = r
+	\label{eq:psi}
+\end{equation}
+\begin{equation}
+	\dot{X} = V_x\cos\psi - v_y\sin\psi
+	\label{eq:Xdot}
+\end{equation}
+\begin{equation}
+	\dot{Y} = V_x\sin\psi + v_y\cos\psi
+	\label{eq:Ydot}
+\end{equation}
+The side-slip angle $\beta$, which tells us how close the car is to a skid, and the lateral acceleration $a_y$ felt by the occupants are the remaining outputs:
+\begin{equation}
+	\beta = \arctan\!\left(\frac{v_y}{V_x}\right),\qquad a_y = \dot{v}_y + V_x r
+	\label{eq:beta_ay}
+\end{equation}
+The path and the outputs do not act back on the tyre forces, but $v_y$ and $r$ do act back on the slip angles \eqref{eq:alpha_f} and \eqref{eq:alpha_r}; this is the feedback loop of the vehicle itself.
+
+\subsection{Tyre Model and Linearisation}
+\label{subsec:tyre}
+We use three levels of modelling. The kinematic bicycle model has no tyre slip and is valid only at low speed; it defines the reference yaw rate (Section~\ref{subsec:ref}). The nonlinear dynamic bicycle model with Pacejka tyres is the vehicle (plant) model. A linear tyre model is used only to design the LQR and to analyse the response to the steering angle (Section~\ref{subsec:ref}). We chose the magic formula because the force saturates at $\mu F_z$ and its shape matches that of real tyres. The coefficients are $B = 10$, $C = 1.9$ and $E = -0.97$ (Fig.~\ref{fig:pacejka}).
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.95\columnwidth]{fig_pacejka.png}}
+	\caption{Pacejka lateral force of the front and rear axles and the linear tyre $F_y = C_\alpha\alpha$ used for the LQR design. The shaded band is the slip range reached in the lane changes.}
+	\label{fig:pacejka}
+\end{figure}
+
+In both manoeuvres the slip angles stay below 0.039~rad, while the force peaks at about 0.092~rad. The tyres therefore work in the almost linear part of the curve and use only 56--58\% of the available lateral force. For the LQR design we linearise the tyre at $\alpha = 0$, with $C_\alpha = \mathrm{d}F_y/\mathrm{d}\alpha = BCD$. This gives 158.8~kN/rad at the front and 105.9~kN/rad at the rear; the design model uses $c_f = 155.8$~kN/rad and $c_r = 103.8$~kN/rad. For small angles ($\sin\delta \approx \delta$, $\cos\delta \approx 1$, $\arctan x \approx x$) the slip angles reduce to $\alpha_f = \delta - (v_y + L_f r)/V_x$ and $\alpha_r = -(v_y - L_r r)/V_x$, and the forces become $F_{yf} = c_f\alpha_f$ and $F_{yr} = c_r\alpha_r$.
+
+\subsection{From Steering Angle to Yaw Rate}
+\label{subsec:ref}
+The driver commands the steering angle $\delta$, but both controllers work on the yaw rate, so we need the yaw rate that a given steering angle demands. We derive it in four steps: first for a car without tyre slip, which gives the reference $\rref$, and then with tyre forces, which shows how the real car responds.
+
+\emph{Step 1: geometry without tyre slip.} At low speed the tyres do not slip, so every wheel moves along its own heading. The rear axle moves along the body axis at the speed $V_x$, and the front axle moves along the front wheel, which is turned by $\delta$ relative to the body axis. The perpendiculars to these two velocities meet at the instantaneous centre of rotation $O$ (Fig.~\ref{fig:kin}). They are turned by the same angle as the velocities, so the angle at $O$ equals $\delta$. The wheelbase $L$ and the radius $R$ of the rear axle then form a right triangle, which gives
+\begin{equation}
+	\tan\delta = \frac{L}{R},\qquad R = \frac{L}{\tan\delta}
+	\label{eq:radius}
+\end{equation}
+\begin{figure}[!tb]
+	\centering
+	\begin{tikzpicture}[scale=0.8, >=Stealth, font=\footnotesize]
+		\def\Lw{4}
+		\def\dd{40}
+		\pgfmathsetmacro{\Rr}{\Lw/tan(\dd)}
+		\coordinate (RA) at (0,0);
+		\coordinate (FA) at (\Lw,0);
+		\coordinate (O) at (0,\Rr);
+		% body axis and wheels
+		\draw[gray, line width=1.2pt] (RA) -- (FA);
+		\filldraw[fill=gray!55, draw=black] (-0.55,-0.16) rectangle (0.55,0.16);
+		\begin{scope}[shift={(FA)}, rotate=\dd]
+			\filldraw[fill=gray!55, draw=black] (-0.55,-0.16) rectangle (0.55,0.16);
+		\end{scope}
+		% radii and path
+		\draw[dashed] (RA) -- (O) node[midway, left] {$R$};
+		\draw[dashed] (FA) -- (O);
+		\draw[gray, dashed] (RA) arc[start angle=-90, end angle=-58, radius=\Rr];
+		% right-angle mark
+		\draw (0.28,0) -- (0.28,0.28) -- (0,0.28);
+		% velocities
+		\draw[->, thick, blue!70!black] (0.7,0) -- (1.9,0) node[below, pos=0.9] {$V_x$};
+		\draw[->, thick, blue!70!black] (FA) -- ++(\dd:1.5);
+		% steering angle at the front axle
+		\draw[dashed, gray] (FA) -- ++(1.9,0);
+		\draw (FA) ++(1.3,0) arc[start angle=0, end angle=\dd, radius=1.3];
+		\node at ($(FA)+({\dd/2}:1.65)$) {$\delta$};
+		% angle at O
+		\draw (O) ++(-90:1.2) arc[start angle=-90, end angle=-90+\dd, radius=1.2];
+		\node at ($(O)+({-90+\dd/2}:1.55)$) {$\delta$};
+		% wheelbase
+		\draw[<->] (0,-0.65) -- (\Lw,-0.65) node[midway, below] {$L$};
+		\fill (O) circle (1.4pt) node[above left] {$O$};
+	\end{tikzpicture}
+	\caption{Kinematic bicycle model (no tyre slip, not to scale). The perpendiculars to the wheel velocities meet at the centre of rotation $O$; the rear axle moves on a circle of radius $R = L/\tan\delta$.}
+	\label{fig:kin}
+\end{figure}
+The rear axle travels at the speed $V_x$ on this circle, so the yaw rate of the body is $r = V_x/R$. The reference yaw rate is therefore
+\begin{equation}
+	r_{\mathrm{ref}} = \frac{V_x}{R} = \frac{V_x\tan\delta}{L} \approx \frac{V_x\,\delta}{L}
+	\label{eq:rref}
+\end{equation}
+The approximation $\tan\delta \approx \delta$ is good for small steering angles; at the largest angle used here, 0.04~rad, it changes the result by only 0.05\%. With $V_x = 20$~m/s and $L = 2.75$~m the demand is $\rref = 7.27\,\delta$~s$^{-1}$, so a steering angle of 0.04~rad asks for a yaw rate of 0.291~rad/s. Both controllers work on the yaw-rate error $e = \rref - r$.
+
+\emph{Step 2: the same result from the slip-angle equations.} The vehicle model already contains this relation. If we set $\alpha_f = \alpha_r = 0$ in \eqref{eq:alpha_f} and \eqref{eq:alpha_r}, the unsteered rear axle gives $v_y = L_r r$, so the rear axle moves exactly along the body axis. Putting this into $\alpha_f = 0$ gives
+\begin{equation}
+	\begin{split}
+		\tan\delta &= \frac{v_y + L_f r}{V_x} = \frac{(L_r + L_f)\,r}{V_x}\\
+		&= \frac{L\,r}{V_x}
+	\end{split}
+	\label{eq:tan_delta}
+\end{equation}
+which is \eqref{eq:rref} solved for $r$. So the vehicle model reduces to the geometry of Step~1 when the tyres do not slip.
+
+\emph{Step 3: steady state with tyre forces.} A real tyre needs a slip angle to produce a lateral force, so the yaw rate for a given steering angle is not exactly the geometric one. We use the linear tyre forces $F_{yf} = c_f\alpha_f$ and $F_{yr} = c_r\alpha_r$ of Section~\ref{subsec:tyre} with $\cos\delta \approx 1$. In steady cornering ($\dot v_y = \dot r = 0$) without a yaw moment ($M_z = 0$), \eqref{eq:vy_dot} and \eqref{eq:r_dot} become the force balance and the moment balance,
+\begin{equation}
+	F_{yf} + F_{yr} = m V_x r,\qquad L_f F_{yf} - L_r F_{yr} = 0
+	\label{eq:balance}
+\end{equation}
+Together they give $F_{yf} = m V_x r\,L_r/L$ and $F_{yr} = m V_x r\,L_f/L$. The slip angles are $\alpha_f = F_{yf}/c_f$ and $\alpha_r = F_{yr}/c_r$. If we subtract the linear slip-angle equations, $v_y$ cancels:
+\begin{equation}
+	\alpha_f - \alpha_r = \delta - \frac{(L_f + L_r)\,r}{V_x} = \delta - \frac{L\,r}{V_x}
+	\label{eq:slip_diff}
+\end{equation}
+Inserting the slip angles from the force balance gives $\delta = L r/V_x + K_{us} V_x r$, where $K_{us}$ is the understeer gradient. Solving for $r$ gives
+\begin{equation}
+	r = \frac{V_x}{L + K_{us}V_x^{2}}\,\delta,\qquad K_{us} = \frac{m}{L}\left(\frac{L_r}{c_f} - \frac{L_f}{c_r}\right)
+	\label{eq:steady_gain}
+\end{equation}
+For $K_{us} = 0$ this is the geometric result \eqref{eq:rref}; a positive $K_{us}$ (understeer) lowers the yaw rate and a negative one raises it. For our car $L_r/c_f = 10.59\times10^{-6}$ and $L_f/c_r = 10.60\times10^{-6}$~m$\cdot$rad/N, which agree to three digits. Hence $K_{us} = -3.9\times10^{-6}$~rad/(m/s$^2$) and the steady-state yaw-rate gain is 7.277~s$^{-1}$, against 7.273~s$^{-1}$ from the geometry, a difference of 0.06\%. The car is practically neutral steer, so \eqref{eq:rref} is also the steady-state yaw rate of the real car.
+
+\emph{Step 4: transient response.} The lag that the controllers must remove comes from the transient. The linearised model of Section~\ref{subsec:lqr}, \eqref{eq:lqr_ss} and \eqref{eq:A}, gives the transfer function from steering angle to yaw rate,
+\begin{equation}
+	\frac{r(s)}{\delta(s)} = \frac{a_{21}b_{1} + (s - a_{11})\,b_{2}}{(s - a_{11})(s - a_{22}) - a_{12}a_{21}}
+	\label{eq:tf}
+\end{equation}
+where $a_{ij}$ are the entries of $\mat{A}$ and $b_i$ those of $\mat{B}_\delta$. With the numbers of Section~\ref{subsec:lqr} this becomes
+\begin{equation}
+	\frac{r(s)}{\delta(s)} = \frac{82.83\,(s + 8.22)}{(s + 8.21)(s + 11.40)} \approx \frac{82.83}{s + 11.40}
+	\label{eq:tf_num}
+\end{equation}
+because the zero at $-8.22$ nearly cancels the pole at $-8.21$. If we divide by the gain $V_x/L$ of \eqref{eq:rref}, the yaw rate follows the reference like a first-order lag, $r/\rref \approx 1/(\tau s + 1)$, with $\tau = 1/11.40 = 0.0877$~s; the step response of the full second-order model differs from this by less than 0.1\% of its final value. Equation~\eqref{eq:rref} thus defines the demand, and the vehicle model of Section~\ref{subsec:bicycle} decides how closely the car follows it.
+
+\subsection{Manoeuvres, Parameters and Limits}
+Table~\ref{tab:params} lists the parameters. The steering input is a sine wave of amplitude $\delta_{\max} = 0.04$~rad (2.3\degs) and a period of 2~s, that is, a half-sine to one side followed by a half-sine to the other (Fig.~\ref{fig:steering}). For the single lane change it is
+\begin{equation}
+	\delta(t) = \delta_{\max}\sin\!\big[\pi(t-2)\big],\quad 2\le t\le 4~\mathrm{s}
+	\label{eq:steering}
+\end{equation}
+and zero otherwise. The double lane change adds the mirrored pair at 5--7~s. The corresponding peak of the reference yaw rate is 0.291~rad/s. The tyre force limits are 8.36~kN at the front and 5.57~kN at the rear, and the yaw moment is limited to $\pm3000$~\Nm for the PID controllers and $\pm5000$~\Nm for the LQR.
+\begin{table}[!tb]
+	\caption{Simulation Parameters}
+	\label{tab:params}
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.1}
+	\begin{tabular}{|l|c|c|}
+		\hline
+		Parameter & Symbol & Value \\ \hline
+		Vehicle mass & $m$ & 1578~kg \\
+		Yaw moment of inertia & $I_z$ & 2069~kg$\cdot$m$^2$ \\
+		CG to front axle & $L_f$ & 1.10~m \\
+		CG to rear axle & $L_r$ & 1.65~m \\
+		Wheelbase & $L$ & 2.75~m \\
+		Road friction coefficient & $\mu$ & 0.9 \\
+		Forward speed & $V_x$ & 20~m/s \\
+		Pacejka coefficients & $B$, $C$, $E$ & 10, 1.9, $-0.97$ \\
+		Peak tyre force, front / rear & $D_f$ / $D_r$ & 8359 / 5573~N \\
+		Cornering stiffness (linear model) & $c_f$ / $c_r$ & 155.8 / 103.8~kN/rad \\
+		Steering amplitude & $\delta_{\max}$ & 0.04~rad (2.3\degs) \\
+		Yaw-moment limit, PID / LQR & $|M_z|_{\max}$ & 3000 / 5000~\Nm \\ \hline
+	\end{tabular}
+\end{table}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.95\columnwidth]{fig_steering.png}}
+	\caption{Steering angle for (a) the single lane change and (b) the double lane change.}
+	\label{fig:steering}
+\end{figure}
+
+The vehicle model is built in Simulink from blocks for the tyre slip angles, the tyre model, the vehicle dynamics, the vehicle position, the side-slip angle and the lateral acceleration; the controller returns \Mz to the vehicle-dynamics block. One point should be stated plainly: the numbers in Tables~\ref{tab:slc} and~\ref{tab:dlc} were computed with a Python replica of this Simulink model, not in MATLAB.
+
+%=============================================================================
+\section{Controller Design}
+\label{sec:ctrl}
+\subsection{Vehicle Without Controller}
+Without a controller (Fig.~\ref{fig:blocks}(a)) $M_z = 0$, and nothing is measured or corrected. As shown in Section~\ref{subsec:ref} (Step~4), the yaw rate then behaves like a first-order lag of the reference with a time constant of 0.0877~s. The error is roughly this time constant times the steepest slope of the reference, $0.0877 \times 0.914$~rad/s$^2$ $= 0.08$~rad/s, which agrees with the simulated peak error of 0.0789~rad/s. The car is stable and almost neutral steer, with poles at $-8.21$ and $-11.40$~rad/s, so a controller only has to reduce the lag.
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.95\columnwidth]{fig_blocks.png}}
+	\caption{Block diagrams of the vehicle (a) without controller (open loop) and (b) with PID or LQR controller (closed loop).}
+	\label{fig:blocks}
+\end{figure}
+
+\subsection{PID Controller}
+The PID controller (Fig.~\ref{fig:blocks}(b)) works on the yaw-rate error only. We use the parallel form with a filtered derivative and a filter coefficient $N = 100$:
+\begin{equation}
+	M_z(s) = \left[K_p + \frac{K_i}{s} + \frac{K_d N s}{s+N}\right] e(s)
+	\label{eq:pid}
+\end{equation}
+The proportional term reacts to the present error, the integral term to the accumulated error and the derivative term to the rate of change of the error. The output is limited to $\pm3000$~\Nm. We use two gain sets (Table~\ref{tab:ctrl}): PID1 for the single lane change and PID2 for the double lane change. PID2 acts essentially as a P(D) controller. PID1, in contrast, is dominated by its integral term, because its integral time $K_p/K_i = 0.055$~s is shorter than the time constant of the car (0.088~s). In the Simulink model the saturation block exists only in PID2; PID1 peaks at 594~\Nm, so adding it would not change the results.
+
+\subsection{LQR Controller}
+\label{subsec:lqr}
+The LQR gain \cite{Anderson_Moore_LQ} is designed on the linearised bicycle model, with the states $\beta$ and $r$, the yaw moment \Mz as the input and the steering angle as an external input:
+\begin{equation}
+	\begin{split}
+		\dot{\mathbf{x}} &= \mat{A}\mat{x} + \mat{B}_{\delta}\,\delta + \mat{B}\,M_z,\\
+		\mat{x} &= \begin{bmatrix}\beta & r\end{bmatrix}^{T}
+	\end{split}
+	\label{eq:lqr_ss}
+\end{equation}
+\begin{equation}
+	\mat{A}=\begin{bmatrix}-8.2256 & -1.0002\\ -0.0532 & -11.385\end{bmatrix}
+	\label{eq:A}
+\end{equation}
+with $\mat{B}_{\delta} = [4.937\;\; 82.83]^{T}$ and $\mat{B} = [0\;\; 4.833{\times}10^{-4}]^{T}$, where $4.833{\times}10^{-4} = 1/I_z$. \Mz enters only the yaw equation. The steering term $\mat{B}_{\delta}$ affects neither the gain nor the closed-loop poles, so we design the gain from $\mat{A}$ and $\mat{B}$ alone; the steering reaches the controller through \rref. The cost function trades side-slip and yaw rate against control effort:
+\begin{equation}
+	J = \int_0^\infty\left(\mat{x}^{T}\mat{Q}\,\mat{x} + R\,M_z^{2}\right)\mathrm{d}t
+	\label{eq:J}
+\end{equation}
+The weights follow Bryson's rule \cite{Anderson_Moore_LQ,Bryson_Ho}: $Q_{ii} = 1/x_{i,\max}^{2}$ and $R = 1/u_{\max}^{2}$, where $x_{i,\max}$ and $u_{\max}$ are the largest acceptable values of the states and the input. We took $\beta = 0.05$~rad, $r = 0.2$~rad/s and $M_z = 5000$~\Nm, which gives $\mat{Q} = \mathrm{diag}(400,\,25)$ and $R = 4{\times}10^{-8}$. The optimal feedback follows from the algebraic Riccati equation
+\begin{equation}
+	\begin{split}
+		\mat{A}^{T}\mat{P} + \mat{P}\mat{A} - \mat{P}\mat{B}R^{-1}\mat{B}^{T}\mat{P}& \\
+		+ \mat{Q} &= \mat{0}
+	\end{split}
+	\label{eq:are}
+\end{equation}
+\begin{equation}
+	\mat{K} = R^{-1}\mat{B}^{T}\mat{P} = \begin{bmatrix}K_\beta & K_r\end{bmatrix}
+	\label{eq:K}
+\end{equation}
+The MATLAB Function block does not call the \texttt{lqr} function. Instead it integrates the differential Riccati equation with explicit Euler steps ($\mat{P}(0) = \mat{Q}$, step 0.001~s, 5000 steps), which agrees with the exact solution to twelve digits. The result is $\mat{P} = [23.996,\, -0.9559;\, -0.9559,\, 0.9503]$ with the gain $K_\beta = -11\,550.3$ and $K_r = 11\,482.5$. The gain is computed once at the start, and afterwards the controller is just a gain. The control law is
+\begin{equation}
+	M_z = \mathrm{sat}_{\pm5000}\!\big[-K_\beta\,\beta - K_r\,(r - r_{\mathrm{ref}})\big]
+	\label{eq:lqr_law}
+\end{equation}
+In words, the LQR applies 11\,482~\Nm per rad/s of yaw-rate error, like a P controller, plus 11\,550~\Nm per rad of side-slip, which turns the nose so as to reduce $\beta$. There is no integrator and no feed-forward of the steering angle. The real difference from the PID is that the LQR also uses $\beta$ (Fig.~\ref{fig:blocks}(b)). The closed-loop poles of $\mat{A} - \mat{B}\mat{K}$ are at $-8.92$ and $-16.25$~rad/s, against $-8.21$ and $-11.40$~rad/s for the car alone, so the faster pole is about 40\% faster. Without integral action the steady-state yaw gain is not forced to equal $V_x/L$; the linear analysis gives 0.988 of it.
+\begin{table}[!tb]
+	\caption{Controller Settings}
+	\label{tab:ctrl}
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.1}
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		Parameter & PID1 (SLC) & PID2 (DLC) & LQR \\ \hline
+		$K_p$ & 1150 & 20\,000 & --- \\
+		$K_i$ & 21\,000 & 200 & --- \\
+		$K_d$ & 15 & 100 & --- \\
+		$K_\beta$ & --- & --- & $-11\,550$ \\
+		$K_r$ & --- & --- & 11\,482 \\
+		$\mat{Q}$ & --- & --- & diag(400, 25) \\
+		$R$ & --- & --- & $4{\times}10^{-8}$ \\
+		Saturation of \Mz (\Nm) & $\pm3000$ & $\pm3000$ & $\pm5000$ \\ \hline
+	\end{tabular}
+\end{table}
+
+%=============================================================================
+\section{Results and Discussion}
+\label{sec:res}
+\subsection{Performance Measures}
+The lag is the delay of $r$ behind \rref, found as the best time shift between the two signals. The settling time is counted from the end of the steering (4~s for the SLC, 7~s for the DLC) until the yaw-rate error stays below 2\% of the peak reference. We also report the peak yaw-rate error, the peak side-slip angle, the final lateral displacement $Y$ and the peak yaw moment. The time of the peak error and the time to 90\% of the final $Y$ are given for information only, and we do not rate \Mz either. The SLC uses the PID1 gains and the DLC the PID2 gains.
+
+\subsection{Single Lane Change}
+Table~\ref{tab:slc} and Figs.~\ref{fig:slc_yaw}--\ref{fig:slc_mz} show the single lane change. Without a controller the yaw rate lags the reference by 0.087~s and settles in 0.23~s. PID1 gives 0.085~s and 0.18~s, so it is hardly better than the car alone, and it has a larger peak error (0.085~rad/s) and larger side-slip (0.949\degs).
+
+The yaw rate with PID1 overshoots to 0.306~rad/s, above the reference peak of 0.291~rad/s (Fig.~\ref{fig:slc_yaw}). The LQR does better on every rated measure: a lag of 0.056~s, a peak error of 0.050~rad/s, a settling time of 0.11~s and the lowest side-slip, 0.696\degs\ (Figs.~\ref{fig:slc_err} and~\ref{fig:slc_beta}). Compared with the car alone, the lag and the peak error are both about 36\% smaller.
+\begin{table}[!tb]
+	\caption{Single Lane Change: Time Analysis (PID = PID1)}
+	\label{tab:slc}
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.1}
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		Measure & No ctrl. & PID & LQR \\ \hline
+		Lag of $r$ behind \rref (s) & 0.087 & 0.085 & \textbf{0.056} \\
+		Peak yaw rate (rad/s) & 0.278 & 0.306 & 0.282 \\
+		Time of peak yaw rate (s) & 2.60 & 2.60 & 2.56 \\
+		Peak yaw-rate error (rad/s) & 0.0789 & 0.0848 & \textbf{0.0502} \\
+		Time of peak error (s) & 3.05 & 3.93 & 3.05 \\
+		Settling time after 4 s (s) & 0.23 & 0.18 & \textbf{0.11} \\
+		Time to 90\% of final $Y$ (s) & 3.65 & 3.55 & 3.60 \\
+		Final $Y$ (m) & 3.67 & 3.66 & 3.63 \\
+		Peak side-slip (\degs) & 0.749 & 0.949 & \textbf{0.696} \\
+		Peak \Mz (\Nm) & 0 & 594 & 673 \\ \hline
+	\end{tabular}
+\end{table}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_slc_yaw.png}}
+	\caption{Single lane change: yaw rate with the reference \rref (dashed). The time axis is zoomed to 1.5--5~s.}
+	\label{fig:slc_yaw}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_slc_err.png}}
+	\caption{Single lane change: yaw-rate error (zoomed to 1.5--5~s).}
+	\label{fig:slc_err}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_slc_beta.png}}
+	\caption{Single lane change: side-slip angle (zoomed to 1.5--5~s).}
+	\label{fig:slc_beta}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_slc_y.png}}
+	\caption{Single lane change: lateral displacement $Y$ with the reference path $Y_{\mathrm{ref}}$ (dashed).}
+	\label{fig:slc_y}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_slc_mz.png}}
+	\caption{Single lane change: corrective yaw moment \Mz.}
+	\label{fig:slc_mz}
+\end{figure}
+
+All three cases move the car sideways by about 3.7~m (Fig.~\ref{fig:slc_y}). The reference path, obtained by integrating \rref without side-slip, ends at 3.69~m. PID1 overshoots to 3.83~m before settling at 3.66~m. The final displacements of 3.67, 3.66 and 3.63~m differ by only a few centimetres. Which one looks best depends on the yardstick: against the lane offset of 3.5~m in ISO 3888-1 \cite{ISO3888_1} the LQR (3.63~m) is closest, whereas against the reference path (3.69~m) the uncontrolled car (3.67~m) would be closest.
+
+The peak yaw moments are 594~\Nm for PID1 and 673~\Nm for the LQR (Fig.~\ref{fig:slc_mz}), both far below the limits.
+
+\subsection{Double Lane Change}
+Table~\ref{tab:dlc} and Figs.~\ref{fig:dlc_err}--\ref{fig:dlc_mz} show the double lane change. Here PID2 tracks the yaw rate best, with a lag of 0.048~s, a peak error of 0.043~rad/s and a settling time of 0.10~s, against 0.087~s, 0.079~rad/s and 0.23~s without a controller. That is an improvement of about 45\% in lag and peak error (Fig.~\ref{fig:dlc_err}). The LQR gives a lag of 0.056~s, a peak error of 0.050~rad/s, a settling time of 0.11~s and again the lowest side-slip, 0.696\degs\ (PID2: 0.716\degs; Fig.~\ref{fig:dlc_beta}).
+\begin{table}[!tb]
+	\caption{Double Lane Change: Time Analysis (PID = PID2)}
+	\label{tab:dlc}
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\renewcommand{\arraystretch}{1.1}
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		Measure & No ctrl. & PID & LQR \\ \hline
+		Lag of $r$ behind \rref (s) & 0.087 & \textbf{0.048} & 0.056 \\
+		Peak yaw rate (rad/s) & 0.278 & 0.287 & 0.282 \\
+		Time of peak yaw rate (s) & 2.60 & 2.55 & 2.56 \\
+		Peak yaw-rate error (rad/s) & 0.0789 & \textbf{0.0430} & 0.0502 \\
+		Time of peak error (s) & 6.05 & 3.03 & 3.05 \\
+		Settling time after 7 s (s) & 0.23 & \textbf{0.10} & 0.11 \\
+		Final $Y$ (m) & $-0.015$ & $-0.003$ & $-0.006$ \\
+		Peak side-slip (\degs) & 0.749 & 0.716 & \textbf{0.696} \\
+		Peak \Mz (\Nm) & 0 & 859 & 673 \\ \hline
+	\end{tabular}
+\end{table}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_dlc_err.png}}
+	\caption{Double lane change: yaw-rate error.}
+	\label{fig:dlc_err}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_dlc_beta.png}}
+	\caption{Double lane change: side-slip angle.}
+	\label{fig:dlc_beta}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_dlc_y.png}}
+	\caption{Double lane change: lateral displacement $Y$.}
+	\label{fig:dlc_y}
+\end{figure}
+\begin{figure}[!tb]
+	\centerline{\includegraphics[width=0.93\columnwidth]{res_dlc_mz.png}}
+	\caption{Double lane change: corrective yaw moment \Mz.}
+	\label{fig:dlc_mz}
+\end{figure}
+
+PID2 needs a larger yaw moment than the LQR, 859~\Nm against 673~\Nm (Fig.~\ref{fig:dlc_mz}); in both cases the moment follows the steering lobes and changes sign with the steering. After the car returns to the original lane the lateral offset is 3~mm for PID2, 6~mm for the LQR and 15~mm without a controller (Fig.~\ref{fig:dlc_y}).
+
+\subsection{Discussion}
+The car alone already follows both lane changes well. Its yaw rate lags the reference by 0.087~s, its side-slip stays below 0.75\degs\ and its tyres use under 60\% of the available force, so the three cases differ only a little. Even so, a few points stand out.
+
+The clearest result is that the LQR cuts the yaw-rate lag from 0.087~s to 0.056~s in both manoeuvres and gives the lowest side-slip. The side-slip feedback is the part of the control law that the PID does not have. The PID is less consistent: PID2 gives the lowest error in the double lane change, but PID1 in the single lane change is no better than the car alone. Because one LQR gain set works in both manoeuvres while the PID needed different gains for each, the LQR is also easier to reuse. Finally, the benefit of either controller is modest at $\mu = 0.9$. In the double lane change the final offset improves by only a few millimetres and the peak side-slip by less than 0.1\degs, and the yaw moments (up to 859~\Nm) are far below the limits of 3000 and 5000~\Nm, so the saturation never acts.
+
+The study also has limits. The actuator and the sensors are ideal, the speed and the friction coefficient are constant, and the LQR has no integral action. The metrics come from a Python replica of the Simulink model, and we cover only two manoeuvres at one speed and one friction level.
+
+%=============================================================================
+\section{Conclusion and Future Work}
+\label{sec:concl}
+In a bicycle model with Pacejka tyres at 20~m/s, a corrective yaw moment from an LQR reduced the yaw-rate lag from 0.087~s to 0.056~s in both a single and a double lane change, with the lowest side-slip and a peak yaw moment of 673~\Nm. A PID controller gave the best tracking in the double lane change (lag 0.048~s) but needed a higher yaw moment (859~\Nm), and its gains had to be tuned for each manoeuvre; with the gains tuned for the single lane change it was no better than the car alone. At $\mu = 0.9$ the car is already close to the reference, so either controller brings only a modest benefit.
+
+We plan two extensions. The first is a low-grip test with $\mu = 0.3$ (a wet or icy road), where we expect a larger benefit because the tyres will saturate; the uncontrolled car may drift or spin out there, and the gains may need retuning for low friction. The second is a steering controller for an autonomous vehicle, for example Stanley or LQR path following, with the yaw-moment controller kept as the stability layer.
+
+\bibliographystyle{ieeetr}
+\bibliography{ref_LaneChange}
+
+\end{document}

@@ -1,9 +1,14 @@
 # EV Powertrain and Power Electronics in Simulink
 
-Eight Simulink / Simscape projects that build an electric vehicle from the ground up:
-single converters and inverters, motor drives, a battery management system, a vehicle
-network, thermal management, and finally a **complete 480 V electric vehicle** with
-traction inverter, DC-DC converter, on-board charger and 12 V network.
+Fifteen electric-vehicle engineering projects in one repository.
+
+- **P01 to P08** build an electric vehicle from the ground up in Simulink and Simscape: single
+  converters and inverters, motor drives, a battery management system, a vehicle network, thermal
+  management, and finally a **complete 480 V electric vehicle** with traction inverter, DC-DC
+  converter, on-board charger and 12 V network.
+- **P09 to P15** are course and personal projects with reports: BMS sensor fault detection, an
+  equation-based model of a real EV, a 1.8 kW buck converter with an Altium PCB, lane-change yaw
+  control, DC motor control on an STM32, a single-phase inverter and an ESP32 light remote.
 
 ![MATLAB R2026a](https://img.shields.io/badge/MATLAB-R2026a-orange)
 ![Simulink](https://img.shields.io/badge/Simulink-circuit--based-blue)
@@ -12,7 +17,7 @@ traction inverter, DC-DC converter, on-board charger and 12 V network.
 
 ![Complete 480 V EV model](P08_Complete_EV_480V/results/ev_complete_480V_diagram.png)
 
-## What makes this different
+## What makes P01 to P08 different
 - **Circuit based, not code based.** Power stages are real Simscape circuits (switches, diodes,
   inductors, transformers, batteries, motors). Controllers are Simulink blocks. There are no
   MATLAB Function blocks; the `.m` files only place blocks, wire them and run the model.
@@ -30,10 +35,15 @@ traction inverter, DC-DC converter, on-board charger and 12 V network.
 | On-board charger | 7.62 kW from the grid, **power factor 0.998**, current THD 5.9 %, efficiency 94.6 % |
 | DC-DC converter | 480 V to 14 V phase-shifted full bridge, 14.2 V at 150 A, efficiency 89.5 % |
 | Battery management | Kalman filter tracks the true charge (0.988 vs 0.988) while plain coulomb counting drifts to 0.812; cell imbalance 7.0 % to 0.91 % |
+| Vehicle model (P10) | Equation-based 2015 Chevrolet Spark EV: average error 0.49 % SOC, 6.4 A, 2.6 V over four dynamometer cycles (fit result, not hold-out validation) |
+| Sensor fault detection (P09) | All 7 injected sensor faults detected and isolated; no false alarm in the fault-free run (simulation only) |
+| Buck converter (P11) | 1.8 kW, 48 V to 13.5 V, two interleaved phases; Altium schematic and PCB; about 93 % efficiency (design estimate) |
 | Inverter PWM | 11 variants: 180 and 120 degree conduction, SPWM, third harmonic, SVPWM, DPWM, trapezoidal, single, multiple, SHE, hysteresis |
 | Motor control | Induction motor: V/f, FOC, DTC. PMSM: FOC with field weakening. BLDC: Hall sensor drive |
 
 ## Projects
+
+### P01 to P08: Simulink and Simscape models built from scripts
 
 | Project | Content | Run time |
 |---|---|---|
@@ -45,6 +55,21 @@ traction inverter, DC-DC converter, on-board charger and 12 V network.
 | [P06 CAN vehicle network](P06_CAN_Vehicle_Network) | BMS, motor controller, vehicle control unit and dashboard on CAN | under 1 min |
 | [P07 Battery thermal management](P07_Battery_Thermal_Management) | Liquid cooling, chiller, heater, power derating | under 1 min |
 | [P08 Complete 480 V EV](P08_Complete_EV_480V) | Full vehicle plus detailed inverter, DC-DC and charger models | about 16 min |
+
+### P09 to P15: course and personal projects
+
+| Project | Content | Tools |
+|---|---|---|
+| [P09 BMS sensor fault detection](P09_BMS_Sensor_Fault_Detection) | Four-cell Li-ion BMS that detects and isolates faulty voltage and current sensors; IEEE-style report | MATLAB, Simulink |
+| [P10 Spark EV model](P10_Spark_EV_Equation_Model) | Equation-based model of the 2015 Chevrolet Spark EV checked against Argonne dynamometer data | MATLAB, Simulink |
+| [P11 Interleaved buck converter](P11_Interleaved_Buck_Converter_48V_13V5) | 1.8 kW, 48 V to 13.5 V: design report, Simulink model, Altium schematic and PCB | Altium Designer, Simulink |
+| [P12 Lane-change yaw control](P12_Lane_Change_Yaw_Control) | PID and LQR yaw-moment control on a nonlinear bicycle model with Pacejka tyres; paper and LaTeX source | MATLAB, Simulink, Python |
+| [P13 DC motor control on STM32](P13_DC_Motor_Speed_Control_STM32) | PI speed control of a 12 V geared motor, with an encoder and sensorless; project report | STM32, Simulink |
+| [P14 Single-phase inverter](P14_Single_Phase_Full_Bridge_Inverter) | H-bridge with square-wave, PWM and multi-pulse gate control | Simulink, Simscape Electrical |
+| [P15 ESP32 light control](P15_ESP32_Light_Control) | One-page web remote that switches a light through an ESP32 | HTML, ESP32 |
+
+Each folder has its own README with the model, results and how to run it. The team projects (P09, P11,
+P12, P13) were done with course teammates, and the reports list the authors.
 
 Detailed numbers for every model are in [docs/RESULTS.md](docs/RESULTS.md).
 
@@ -87,6 +112,13 @@ P05_PMSM_BLDC_Drives/
 P06_CAN_Vehicle_Network/
 P07_Battery_Thermal_Management/
 P08_Complete_EV_480V/            full car + inverter, DC-DC and charger models
+P09_BMS_Sensor_Fault_Detection/  matlab/ (model and scripts), docs/ (report, slides)
+P10_Spark_EV_Equation_Model/     model/ (model, parameters, results), report/
+P11_Interleaved_Buck_Converter_48V_13V5/  simulation/, hardware/ (Altium), docs/
+P12_Lane_Change_Yaw_Control/     Simulink model, paper/ (LaTeX and PDF)
+P13_DC_Motor_Speed_Control_STM32/ project report
+P14_Single_Phase_Full_Bridge_Inverter/  four Simulink models
+P15_ESP32_Light_Control/         index.html
 common/                          small helper functions shared by all build scripts
 docs/RESULTS.md                  detailed results and notes
 ```
@@ -101,20 +133,29 @@ cd P01_Three_Phase_Inverter
 build_P01          % builds, simulates, saves pictures and results/build_log.txt
 ```
 
-The same pattern works for `build_P02` to `build_P08`. You can also open any `.slx` file and
+The same pattern works for `build_P02` to `build_P08`. P09 to P15 have their own run instructions in their READMEs. You can also open any `.slx` file and
 press **Run**. Running a build script again re-creates its models, so save your own edits under
 a new name.
 
 ## Honest scope
+P01 to P08:
 - Parameters are typical engineering values, not data from one commercial vehicle.
 - The drive cycle approximates the Indian MIDC shape, not the official table.
 - Not modelled: DC fast charging, high voltage interlock, insulation monitoring.
 - The 480 V pack sits at the top of the usual "400 V class"; most production EVs are 350 to 400 V
   or 800 V. The number of cells is a parameter.
 
+P09 to P15:
+- The Spark EV model (P10) was fitted on the same four dynamometer cycles it is checked against, so its
+  errors are fit results; a hold-out test is still to be done. The dynamometer data files are not included.
+- The BMS faults (P09) are injected in software and all results are simulated.
+- The buck converter's loss and efficiency (P11) are design estimates, not measurements.
+- The lane-change metrics (P12) come from a Python replica of the Simulink model.
+- The ESP32 folder (P15) holds the browser page only; the ESP32 firmware is not included yet.
+
 ## Roadmap
 Bidirectional on-board charger for vehicle-to-grid, DC fast charger, sensorless PMSM control,
-motor control on an STM32 board, traction control and torque vectoring, battery state of health
+PMSM motor control on an STM32 board, traction control and torque vectoring, battery state of health
 estimation, inverter loss and thermal study in PLECS.
 
 ## Author
