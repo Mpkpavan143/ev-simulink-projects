@@ -37,6 +37,7 @@ Fifteen electric-vehicle engineering projects in one repository.
 | Battery management | Kalman filter tracks the true charge (0.988 vs 0.988) while plain coulomb counting drifts to 0.812; cell imbalance 7.0 % to 0.91 % |
 | Vehicle model (P10) | Equation-based 2015 Chevrolet Spark EV: average error 0.49 % SOC, 6.4 A, 2.6 V over four dynamometer cycles (fit result, not hold-out validation) |
 | Sensor fault detection (P09) | All 7 injected sensor faults detected and isolated; no false alarm in the fault-free run (simulation only) |
+| DC motor on STM32 (P13) | **Measured on a real bench:** PI control holds 100 RPM within 0.5 RPM, 0.825 s rise time, 0.5 % overshoot; speed estimated without an encoder to within about 2 to 7 % |
 | Buck converter (P11) | 1.8 kW, 48 V to 13.5 V, two interleaved phases; Altium schematic and PCB; about 93 % efficiency (design estimate) |
 | Inverter PWM | 11 variants: 180 and 120 degree conduction, SPWM, third harmonic, SVPWM, DPWM, trapezoidal, single, multiple, SHE, hysteresis |
 | Motor control | Induction motor: V/f, FOC, DTC. PMSM: FOC with field weakening. BLDC: Hall sensor drive |
@@ -64,7 +65,7 @@ Fifteen electric-vehicle engineering projects in one repository.
 | [P10 Spark EV model](P10_Spark_EV_Equation_Model) | Equation-based model of the 2015 Chevrolet Spark EV checked against Argonne dynamometer data | MATLAB, Simulink |
 | [P11 Interleaved buck converter](P11_Interleaved_Buck_Converter_48V_13V5) | 1.8 kW, 48 V to 13.5 V: design report, Simulink model, Altium schematic and PCB | Altium Designer, Simulink |
 | [P12 Lane-change yaw control](P12_Lane_Change_Yaw_Control) | PID and LQR yaw-moment control on a nonlinear bicycle model with Pacejka tyres; paper and LaTeX source | MATLAB, Simulink, Python |
-| [P13 DC motor control on STM32](P13_DC_Motor_Speed_Control_STM32) | PI speed control of a 12 V geared motor, with an encoder and sensorless; project report | STM32, Simulink |
+| [P13 DC motor control on STM32](P13_DC_Motor_Speed_Control_STM32) | **Hardware.** PI speed control of a 12 V geared motor, with an encoder and sensorless; bench photos, scope plots, Simulink models and report | STM32, L298N, Simulink |
 | [P14 Single-phase inverter](P14_Single_Phase_Full_Bridge_Inverter) | H-bridge with square-wave, PWM and multi-pulse gate control | Simulink, Simscape Electrical |
 | [P15 ESP32 light control](P15_ESP32_Light_Control) | One-page web remote that switches a light through an ESP32 | HTML, ESP32 |
 
@@ -116,7 +117,7 @@ P09_BMS_Sensor_Fault_Detection/  matlab/ (model and scripts), docs/ (report, sli
 P10_Spark_EV_Equation_Model/     model/ (model, parameters, results), report/
 P11_Interleaved_Buck_Converter_48V_13V5/  simulation/, hardware/ (Altium), docs/
 P12_Lane_Change_Yaw_Control/     Simulink model, paper/ (LaTeX and PDF)
-P13_DC_Motor_Speed_Control_STM32/ project report
+P13_DC_Motor_Speed_Control_STM32/ models/, photos/, videos/, results/, docs/ (report)
 P14_Single_Phase_Full_Bridge_Inverter/  four Simulink models
 P15_ESP32_Light_Control/         index.html
 common/                          small helper functions shared by all build scripts
@@ -151,6 +152,7 @@ P09 to P15:
 - The BMS faults (P09) are injected in software and all results are simulated.
 - The buck converter's loss and efficiency (P11) are design estimates, not measurements.
 - The lane-change metrics (P12) come from a Python replica of the Simulink model.
+- P13 is the one project measured on real hardware: one motor on a breadboard with an L298N driver. The sensorless estimate is only accurate to about 2 to 7 %, and some constants in the saved models differ from the report tables.
 - The ESP32 folder (P15) holds the browser page only; the ESP32 firmware is not included yet.
 
 ## Roadmap
